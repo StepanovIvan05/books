@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security6">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -24,6 +25,7 @@
         <h5 th:text="${searchCriteria}"></h5>
     </div>
 
+    <!-- Таблица результатов -->
     <div class="table-responsive">
         <table class="table table-striped table-hover">
             <thead class="table-dark">
@@ -45,15 +47,25 @@
                 <td th:text="${book.genre}"></td>
                 <td th:text="${book.year}"></td>
                 <td th:text="${#numbers.formatDecimal(book.price, 1, 2)} + ' ₽'"></td>
+
+                <!-- Колонка действий -->
                 <td>
-                    <div class="btn-group" role="group">
+                    <!-- Для ADMIN: кнопки редактирования и удаления -->
+                    <div class="btn-group" role="group" sec:authorize="hasRole('ADMIN')">
                         <a th:href="@{/books/edit/{id}(id=${book.id})}"
                            class="btn btn-warning btn-sm">✏️</a>
                         <a th:href="@{/books/delete/{id}(id=${book.id})}"
                            class="btn btn-danger btn-sm">🗑️</a>
                     </div>
+
+                    <!-- Для USER: текстовое сообщение -->
+                    <span sec:authorize="!hasRole('ADMIN')" class="text-muted">
+                        Только для чтения
+                    </span>
                 </td>
             </tr>
+
+            <!-- Если книг не найдено -->
             <tr th:if="${books.empty}">
                 <td colspan="7" class="text-center text-muted py-4">
                     <h5>Книги не найдены</h5>
@@ -64,6 +76,7 @@
         </table>
     </div>
 
+    <!-- Кнопки навигации -->
     <div class="d-flex gap-2 mt-3">
         <a th:href="@{/books}" class="btn btn-secondary">← Все книги</a>
         <a th:href="@{/books/home}" class="btn btn-outline-primary">🏠 Главная</a>

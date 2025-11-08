@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security6">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,7 +14,11 @@
         <div class="navbar-nav">
             <a class="nav-link" th:href="@{/books/home}">Главная</a>
             <a class="nav-link active" th:href="@{/books}">Все книги</a>
-            <a class="nav-link" th:href="@{/books/create}">Добавить книгу</a>
+
+            <!-- Ссылка "Добавить книгу" — только для ADMIN -->
+            <a class="nav-link" th:href="@{/books/create}" sec:authorize="hasRole('ADMIN')">
+                Добавить книгу
+            </a>
         </div>
     </div>
 </nav>
@@ -21,7 +26,9 @@
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>Список книг</h1>
-        <a th:href="@{/books/create}" class="btn btn-success">
+
+        <!-- Кнопка "Добавить книгу" — только для ADMIN -->
+        <a th:href="@{/books/create}" class="btn btn-success" sec:authorize="hasRole('ADMIN')">
             ➕ Добавить книгу
         </a>
     </div>
@@ -54,20 +61,28 @@
                 <td th:text="${book.genre}"></td>
                 <td th:text="${book.year}"></td>
                 <td th:text="${#numbers.formatDecimal(book.price, 1, 2)} + ' ₽'"></td>
+
+                <!-- Действия -->
                 <td>
-                    <div class="btn-group" role="group">
-                        <a th:href="@{/books/edit/{id}(id=${book.id})}"
-                           class="btn btn-warning btn-sm">✏️ Редактировать</a>
-                        <a th:href="@{/books/delete/{id}(id=${book.id})}"
-                           class="btn btn-danger btn-sm">🗑️ Удалить</a>
+                    <!-- Для ADMIN показываем кнопки редактирования и удаления -->
+                    <div class="btn-group" role="group" sec:authorize="hasRole('ADMIN')">
+                        <a th:href="@{/books/edit/{id}(id=${book.id})}" class="btn btn-warning btn-sm">✏️ Редактировать</a>
+                        <a th:href="@{/books/delete/{id}(id=${book.id})}" class="btn btn-danger btn-sm">🗑️ Удалить</a>
                     </div>
+
+                    <!-- Для USER просто сообщение -->
+                    <span sec:authorize="!hasRole('ADMIN')" class="text-muted">Только для чтения</span>
                 </td>
             </tr>
+
+            <!-- Если книг нет -->
             <tr th:if="${books.empty}">
                 <td colspan="7" class="text-center text-muted py-4">
                     <h5>Нет книг в библиотеке</h5>
                     <p>Добавьте первую книгу!</p>
-                    <a th:href="@{/books/create}" class="btn btn-primary">Добавить книгу</a>
+
+                    <!-- Кнопка доступна только ADMIN -->
+                    <a th:href="@{/books/create}" class="btn btn-primary" sec:authorize="hasRole('ADMIN')">Добавить книгу</a>
                 </td>
             </tr>
             </tbody>
